@@ -134,7 +134,9 @@ t = t.replace('.notes li:target{', '.notes a,.pop a{color:var(--gold)}.notes li:
 IXJS = "$$('#idx a.ixp, #study a.ixp, #read a.ixp').forEach(a=>a.onclick=e=>{e.preventDefault();const f=a.dataset.f;show(f);const b=$(`#read .f[data-f=\"${f}\"]`);if(b){b.scrollIntoView({block:'start',behavior:'instant'});scrollBy({top:-innerHeight*0.25,behavior:'instant'})}if(narrow()){$('#ms').classList.add('sheet');$('#scrim').hidden=false}});"
 anchor = "$('#prevF').onclick="
 assert t.count(anchor) == 1
-t = t.replace(anchor, IXJS + '\n' + anchor)
+# a tap on the verse, hadith or line itself goes to its first place
+ROWJS = "$$('#idx table.ixt tbody tr, #idx .ixh li, #idx .srcl li').forEach(r=>{if(!r.querySelector('a.ixp'))return;r.classList.add('go');r.addEventListener('click',e=>{if(!e.target.closest('a,summary')&&!String(getSelection()))r.querySelector('a.ixp').click()})});"
+t = t.replace(anchor, IXJS + '\n' + ROWJS + '\n' + anchor)
 head, body = t.split('</style>', 1)
 head += '.study a.ixp{color:var(--gold);text-decoration:none;font-variant-numeric:tabular-nums;padding:0 1px}.study a.ixp:hover{text-decoration:underline}.study table.ixt tbody th{width:auto;text-align:center}\n'
 head += '.read table.fhr{width:min(100%,34em);margin:.6em auto 1em;border-collapse:collapse;font-family:var(--font);font-size:calc(var(--fs) - 2px)}.read table.fhr th{font:600 14px var(--ui);color:var(--soft);text-align:start;padding:4px 8px}.read table.fhr td{border-top:1px solid var(--line);padding:7px 8px;line-height:1.7}.read table.fhr td:last-child,.read table.fhr th:last-child{text-align:center;width:4em}.read table.fhr a{color:var(--gold);text-decoration:none}\n'

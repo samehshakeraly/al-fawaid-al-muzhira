@@ -119,7 +119,7 @@ for h in HADITH:
     if not ms: sys.exit(f'NO HIT: hadith {h}')
     had.append((skey(h), h, sorted({page_of(P[m.start()]) for m in ms})))
 had.sort(key=lambda r: r[0])
-had_ul = '<ul class="ixa">\n' + '\n'.join(f'<li><b>{h}</b>: {plinks(p)}</li>' for _, h, p in had) + '\n</ul>'
+had_ul = '<ul class="ixa ixh">\n' + '\n'.join(f'<li><b>{h}</b>: {plinks(p)}</li>' for _, h, p in had) + '\n</ul>'
 
 out = f'''<details class="about study idx" id="idx"><summary>الفهارس: الآيات، والحديث، والأعلام، والكتب، والأماكن</summary><div class="in">
 <p class="stlead">بُنيت هذه الفهارس آليًّا من النصّ المحقّق، والأرقام أرقام أوراق الأصل، والضغط على الرقم يعرض الصفحة. ولا يدخلها ما في الهوامش ولا العناوين المضافة من المحقّق. ولم يُفهرس اسم النبيّ ﷺ. وما بين ( ) بعد الاسم تعريفٌ من المحقّق، والترتيب على حروف المعجم بإسقاط «ال».</p>

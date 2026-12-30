@@ -175,7 +175,10 @@ body.lsn-on .wrap{padding-bottom:150px}
 @media (max-width:760px){#lsnBtn{position:fixed;z-index:32;left:max(16px,env(safe-area-inset-left,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--gold);color:var(--paper);border:0;box-shadow:0 8px 22px rgba(20,30,60,.3)}#lsnBtn svg{width:24px;height:24px}body.lsn-on #lsnBtn{display:none}}
 @media (max-width:520px){.player .pb{width:40px;height:40px}.player .pb.main{width:46px;height:46px}.player .rate{min-width:46px}.player .pr{gap:6px}}
 @media (prefers-reduced-motion:reduce){.read .reading{transition:none}}
-/*AUDIO-CSS-END*/</style>
+/*AUDIO-CSS-END*/.toc{overscroll-behavior:contain}.study table.ixt td:last-child{white-space:normal;min-width:130px}
+#idx .go{cursor:pointer}#idx .go:hover{background:var(--chip)}#idx .go b,#idx .go .q{text-decoration:underline dotted var(--line);text-underline-offset:.35em}
+@media(max-width:700px){.study table.ixt,.study table.ixt tbody{display:block;overflow:visible}.study table.ixt thead{display:none}.study table.ixt tr{display:block;border:1px solid var(--line);border-radius:8px;margin:0 0 8px;padding:6px 10px}.study table.ixt td,.study table.ixt td:last-child{display:block;border:0;padding:1px 0;min-width:0;white-space:normal}.study table.ixt td:nth-child(2){color:var(--soft);font-size:13px}.study table.ixt td a.ixp{display:inline-block;padding:4px 8px}}
+</style>
 
 <header class="top">
  <div class="row gut">
@@ -275,7 +278,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const secs=$$('.sec');
 let h='<h4>الفهرس</h4>';
 const dz=(id,lab)=>{let s='';if($('#'+id)){s+=`<a class="bab" href="#${id}" data-st="${id}">${lab}</a>`;$$('#'+id+' h3.st').forEach(x=>{s+=`<a class="fs" href="#${x.id}" data-st="${id}">${x.textContent.replace(/^[١-٩]\.\s*/,'').replace(/\s*\(.*\)$/,'')}</a>`})}return s};
-h+=dz('study','الدراسة');
+h+=dz('study','الدراسة')+dz('idx','الفهارس');
 let lastF='';const fl={};let fn=0;
 $$('#read button.f, #read h3.fasl, #read p.colophon').forEach(el=>{
  if(el.classList.contains('f')){lastF=el.dataset.f;return}
@@ -294,7 +297,6 @@ $$('#read h2, #read .sec, #read h3.fasl, #khatima').forEach(el=>{
  if(el.tagName==='H2'){const sub=el.querySelector('span');const cl=el.cloneNode(true);cl.querySelectorAll('span,button,br,sup').forEach(x=>x.remove());const main=cl.textContent.trim();
   h+=`<a class="bab" href="#${el.id}" data-id="${el.id}">${main}</a>`+(sub?`<div class="babsub">${(c=>{c.querySelectorAll('button').forEach(x=>x.remove());return c.textContent})(sub.cloneNode(true))}</div>`:'')}
  else h+=`<a href="#${el.id}" data-id="${el.id}">${el.querySelector('span').textContent}</a>`});
-h+=dz('idx','الفهارس');
 $('#toc').innerHTML=h;
 const closeDrawer=()=>{$('#toc').classList.remove('drawer');$('#scrim').hidden=true};
 $$('#toc a[data-id]').forEach(a=>a.addEventListener('click',closeDrawer));
@@ -317,13 +319,13 @@ $$('.study .plates img').forEach(i=>i.onclick=()=>{$('#lbPic').src=i.src;$('#lb'
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#lb').hidden=true;$('#pop').hidden=true;$$('.panel').forEach(p=>p.hidden=true);closeDrawer();$('#ms').classList.remove('sheet')}});
 $('#msBtn').onclick=()=>{const o=$('#ms').classList.toggle('sheet');$('#scrim').hidden=!o};
 $('#msClose').onclick=()=>{$('#ms').classList.remove('sheet');$('#scrim').hidden=true};
-const fol=$$('#read .f[data-f]').filter(b=>b.closest('p,h2,h3'));let lastAct=null;let ticking=false;
+const fol=$$('#read .f[data-f]').filter(b=>b.closest('p,h2,h3'));let lastAct=null,tocT=0,tocIn=false;{const tc=$('#toc');tc.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')tocIn=true});tc.addEventListener('pointerleave',()=>{tocIn=false});['wheel','touchstart','touchmove','keydown'].forEach(x=>tc.addEventListener(x,()=>{tocT=Date.now()},{passive:true}))}let ticking=false;
 function onScroll(){ticking=false;const y=innerHeight*0.38;let f=null;
  for(const b of fol){if(b.getBoundingClientRect().top<y)f=b.dataset.f;else break}
  if(f&&f!==cur&&!$('#ms').classList.contains('sheet'))show(f);
- let s=null;for(const x of $$('#read h2, #read .sec, #read h3.fasl, #khatima')){if(x.offsetParent&&x.getBoundingClientRect().top<y)s=x.id}
- let act=null;$$('#toc a[data-id]').forEach(a=>{const on=a.dataset.id===s;a.classList.toggle('on',on);if(on)act=a});
- if(act&&act!==lastAct){lastAct=act;const tc=$('#toc');const ar=act.getBoundingClientRect(),tr=tc.getBoundingClientRect();if(ar.top<tr.top+40||ar.bottom>tr.bottom-40)tc.scrollTop+=ar.top-tr.top-tr.height/3}
+ let s=null;for(const x of $$('#read h2, #read .sec, #read h3.fasl, #khatima, #study h3.st, #idx h3.st')){if(x.offsetParent&&x.getBoundingClientRect().top<y)s=x.id}
+ let act=null;$$('#toc a').forEach(a=>{const on=a.getAttribute('href')==='#'+s;a.classList.toggle('on',on);if(on)act=a});
+ if(act&&act!==lastAct&&!tocIn&&Date.now()-tocT>4000&&!$('#toc').classList.contains('drawer')){lastAct=act;const tc=$('#toc');const ar=act.getBoundingClientRect(),tr=tc.getBoundingClientRect();if(ar.top<tr.top+40||ar.bottom>tr.bottom-40)tc.scrollTop+=ar.top-tr.top-tr.height/3}
  const r=$('#read').getBoundingClientRect();$('#prog').style.width=Math.min(100,Math.max(0,(innerHeight*0.5-r.top)/r.height*100))+'%'}
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
 const pop=$('#pop');
